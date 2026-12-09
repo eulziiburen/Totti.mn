@@ -186,7 +186,8 @@ export async function getPlayerDocuments(): Promise<PdfDocuments> {
     for (const row of rows) {
       const key = row.key;
       if (key === "male" || key === "female") {
-        result[key] = { name: row.fileName, url: row.url, label: row.label };
+        // A row with an empty url marks a deleted PDF.
+        result[key] = row.url ? { name: row.fileName, url: row.url, label: row.label } : null;
       }
     }
     return result;

@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // Player PDFs go through a Server Action; the default 1MB limit rejects them.
+      // Matches PDF_MAX_SIZE_BYTES (25MB) in src/lib/upload.ts plus multipart overhead.
+      bodySizeLimit: "26mb",
+    },
+  },
   images: {
     qualities: [75, 90],
     remotePatterns: [

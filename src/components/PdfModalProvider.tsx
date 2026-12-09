@@ -8,11 +8,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { PdfDocuments, PdfKey } from "@/lib/data";
+import type { PdfDocEntry, PdfDocuments, PdfKey } from "@/lib/data";
 import { localizeContent } from "@/lib/i18n";
 import { useI18n } from "@/components/LocaleProvider";
 
 type PdfModalContextValue = {
+  documents: PdfDocuments;
   openKey: PdfKey | null;
   open: (key: PdfKey) => void;
   close: () => void;
@@ -47,15 +48,17 @@ export function PdfModalProvider({
 
   useEffect(() => {
     const m = location.hash.match(/^#players-(male|female)$/);
-    if (m) setOpenKey(m[1] as PdfKey);
-  }, []);
+    if (m && documents[m[1] as PdfKey]) setOpenKey(m[1] as PdfKey);
+  }, [documents]);
+
+  const activeDoc = openKey ? documents[openKey] : null;
 
   useEffect(() => {
-    document.body.style.overflow = openKey ? "hidden" : "";
+    document.body.style.overflow = activeDoc ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [openKey]);
+  }, [activeDoc]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -66,10 +69,16 @@ export function PdfModalProvider({
   }, [close]);
 
   return (
-    <PdfModalContext.Provider value={{ openKey, open, close }}>
+    <PdfModalContext.Provider value={{ documents, openKey, open, close }}>
       {children}
-      {openKey && (
-        <PdfModal activeKey={openKey} documents={documents} onClose={close} onSelect={open} />
+      {openKey && activeDoc && (
+        <PdfModal
+          activeKey={openKey}
+          doc={activeDoc}
+          documents={documents}
+          onClose={close}
+          onSelect={open}
+        />
       )}
     </PdfModalContext.Provider>
   );
@@ -77,17 +86,22 @@ export function PdfModalProvider({
 
 function PdfModal({
   activeKey,
+  doc,
   documents,
   onClose,
   onSelect,
 }: {
   activeKey: PdfKey;
+  doc: PdfDocEntry;
   documents: PdfDocuments;
   onClose: () => void;
   onSelect: (key: PdfKey) => void;
 }) {
-  const doc = documents[activeKey];
   const { locale, t } = useI18n();
+  const available = (Object.keys(documents) as PdfKey[]).flatMap((key) => {
+    const entry = documents[key];
+    return entry ? [{ key, entry }] : [];
+  });
 
   return (
     <div
@@ -102,7 +116,7 @@ function PdfModal({
       <div className="flex h-full max-h-[92vh] w-full max-w-[1000px] flex-col overflow-hidden rounded-none border-t-[3px] border-amber bg-white shadow-[0_30px_80px_rgba(0,0,0,0.4)] sm:max-h-full sm:rounded-3xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bg-1 px-4 py-3">
           <div className="flex gap-1.5">
-            {(Object.keys(documents) as PdfKey[]).map((key) => (
+            {available.map(({ key, entry }) => (
               <button
                 key={key}
                 type="button"
@@ -113,7 +127,7 @@ function PdfModal({
                     : "border border-line-strong text-chalk hover:border-chalk"
                 }`}
               >
-                {localizeContent(locale, documents[key].label)}
+                {localizeContent(locale, entry.label)}
               </button>
             ))}
           </div>

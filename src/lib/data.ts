@@ -148,7 +148,8 @@ export type PdfDocEntry = {
   label: string;
 };
 
-export type PdfDocuments = Record<PdfKey, PdfDocEntry>;
+// null: the admin deleted that PDF, so the site hides it.
+export type PdfDocuments = Record<PdfKey, PdfDocEntry | null>;
 
 export const pdfDocuments: PdfDocuments = {
   male: {
