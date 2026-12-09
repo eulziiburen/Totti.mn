@@ -40,6 +40,7 @@ export function Roster({ players: rosterPlayers }: { players: RosterPlayer[] }) 
           </p>
         </RevealOnScroll>
 
+        {rosterPlayers.length > 0 && (
         <RevealOnScroll className="flex h-[600px] flex-col gap-2.5 min-[901px]:flex-row max-[900px]:h-auto">
           {rosterPlayers.map((player, i) => {
             const active = player.id === activeId;
@@ -201,6 +202,7 @@ export function Roster({ players: rosterPlayers }: { players: RosterPlayer[] }) 
             );
           })}
         </RevealOnScroll>
+        )}
 
         <RevealOnScroll
           className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-3xl border border-line-strong bg-bg-1 px-9 py-8"

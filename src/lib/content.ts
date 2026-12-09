@@ -12,7 +12,6 @@ import {
 import {
   partners as staticPartners,
   pdfDocuments as staticPdfDocuments,
-  rosterPlayers as staticRoster,
   scoreboardStats as staticScoreboardStats,
   services as staticServices,
   type Coach,
@@ -29,7 +28,7 @@ import { parseLinks } from "./links";
 export async function getRosterPlayers(locale: Locale = "mn"): Promise<RosterPlayer[]> {
   try {
     const rows = await db.select().from(rosterTable).orderBy(asc(rosterTable.sortOrder));
-    if (rows.length === 0) return staticRoster;
+    // No players in the admin: show none (the home page hides the cards) instead of sample data.
     return rows.map((r) => ({
       id: r.slug,
       ghost: r.ghost,
@@ -45,8 +44,8 @@ export async function getRosterPlayers(locale: Locale = "mn"): Promise<RosterPla
       links: parseLinks(r.linksJson),
     }));
   } catch (err) {
-    console.error("getRosterPlayers failed, falling back to static data", err);
-    return staticRoster;
+    console.error("getRosterPlayers failed", err);
+    return [];
   }
 }
 
